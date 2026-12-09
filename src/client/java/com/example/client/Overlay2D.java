@@ -104,7 +104,7 @@ public class Overlay2D {
             float f = (float) i / n;
             int px = (int) (x0 + dx * f);
             int py = (int) (y0 + dy * f);
-            g.fill(px, py, px + 2, py + 2, col);
+            g.fill(px, py, px + (int) Settings.get("TracerSize"), py + (int) Settings.get("TracerSize"), col);
         }
     }
 

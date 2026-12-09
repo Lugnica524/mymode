@@ -236,7 +236,7 @@ public class NeoMenu extends Screen {
             if (c.s != null) {
                 g.fill(c.x, c.y, c.x + c.w, c.y + c.h, hov ? 0xDD1A2142 : 0xDD121830);
                 frame(g, c.x, c.y, c.w, c.h, hov ? PURPLE : 0xFF2A3355);
-                g.text(this.font, Settings.fmt(c.s), c.x + 6, c.y + 3, WHITE);
+                g.text(this.font, c.s.label() + ": " + Settings.fmt(c.s), c.x + 6, c.y + 3, WHITE);
                 slider(g, c.x + 6, c.y + 16, c.w - 12, c.s);
                 continue;
             }
@@ -262,17 +262,17 @@ public class NeoMenu extends Screen {
         } else {
             g.text(this.font, tab == 5 ? "Çubuğa dokunarak ayarı değiştir." : "Bir hileye dokun: açıklama ve ayarı burada çıkar.", px + PAD, by + 4, DIM);
         }
-        if (tab != 5 && sel != null) {
-            String[] keys = SET.get(sel);
+        if (dn != null) {
+            String[] keys = SET.get(dn);
             if (keys == null) {
-                g.text(this.font, "Bu hilenin ayarı yok.", px + PAD, by + 20, DIM);
+                g.text(this.font, dn + ": ayarı yok.", px + PAD, by + 20, DIM);
             } else {
                 int n = keys.length;
                 for (int k = 0; k < n; k++) {
                     Settings.S s = find(keys[k]);
                     if (s == null) continue;
                     int x = barSx(k, n);
-                    g.text(this.font, Settings.fmt(s), x, by + 17, WHITE);
+                    g.text(this.font, s.label() + ": " + Settings.fmt(s), x, by + 17, WHITE);
                     slider(g, x, by + 30, barSw(n), s);
                 }
             }
@@ -363,7 +363,7 @@ public class NeoMenu extends Screen {
             var server = mc.getSingleplayerServer();
             if (server != null) {
                 final String c = cmd.replaceFirst("@s", "@a");
-                server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), c));
+                server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), c));
             } else if (mc.getConnection() != null) {
                 mc.getConnection().sendCommand(cmd);
             }

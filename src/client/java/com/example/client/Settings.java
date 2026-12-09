@@ -25,7 +25,8 @@ public class Settings {
         new S("MaxTargets", "Max hedef", 10, 3, 30, 1),
         new S("TracerDots", "Çizgi nokta", 16, 6, 45, 1),
         new S("ChestRange", "Sandık chunk", 10, 2, 16, 1),
-        new S("ChestMax", "Max sandık", 12, 3, 40, 1)
+        new S("ChestMax", "Max sandık", 12, 3, 40, 1),
+        new S("TracerSize", "Çizgi kalınlığı", 1, 1, 3, 1)
     );
 
     private static final Map<String, Double> VAL = new HashMap<>();
