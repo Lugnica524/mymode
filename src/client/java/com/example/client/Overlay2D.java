@@ -98,6 +98,7 @@ public class Overlay2D {
     }
 
     private static void line(GuiGraphicsExtractor g, float x0, float y0, float x1, float y1, int col, int maxDots) {
+        LineDraw.solid(g, x0, y0, x1, y1, col); if (true) return;
         float dx = x1 - x0, dy = y1 - y0;
         int n = (int) Math.min(Math.hypot(dx, dy) / 5.0, maxDots);
         for (int i = 1; i <= n; i++) {
