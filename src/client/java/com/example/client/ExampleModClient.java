@@ -83,7 +83,7 @@ public class ExampleModClient implements ClientModInitializer {
             Hacks.tick(mc);
             ModKeys.tick(mc);
             while (menuKey.consumeClick()) {
-                mc.setScreenAndShow(new CleanMenu());
+                mc.setScreenAndShow(new NeoMenu());
             }
         });
     }
