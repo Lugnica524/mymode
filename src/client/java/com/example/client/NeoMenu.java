@@ -36,7 +36,7 @@ public class NeoMenu extends Screen {
             {"KillAura", "KillAuraRange", "KillAuraDelay"}, {"Reach", "Reach"},
             {"Nuker", "NukerRange", "NukerDelay"}, {"Zoom", "ZoomFactor"}, {"AimBot", "AimSpeed"},
             {"AutoEat", "AutoEatLevel"}, {"LongJump", "LongJumpBoost"}, {"FastFall", "FastFallSpeed"},
-            {"Tracers", "TracerRange", "MaxTargets"}, {"ChestESP", "ChestRange", "ChestMax"}
+            {"Tracers", "TracerRange", "MaxTargets", "TracerDots"}, {"ChestESP", "ChestRange", "ChestMax"}
         };
         for (String[] r : st) SET.put(r[0], Arrays.copyOfRange(r, 1, r.length));
         String[][] d = {
