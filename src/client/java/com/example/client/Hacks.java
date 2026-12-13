@@ -81,14 +81,16 @@ public class Hacks {
         ticks++;
         Hacks2.tick(mc);
         if (on("Freecam")) {
-            if (!freeWas) { fx = p.getX(); fy = p.getEyeY(); fz = p.getZ(); freeWas = true; }
+            if (!freeWas) { fx = p.getX(); fy = p.getEyeY(); fz = p.getZ(); freeWas = true; FreecamFix.reset(); }
             fxo = fx; fyo = fy; fzo = fz;
             double[] fd = dir(mc);
             fx += fd[0] * 0.6;
             fz += fd[1] * 0.6;
             if (mc.options.keyJump.isDown()) fy += 0.9;
             if (mc.options.keyShift.isDown()) fy -= 0.9;
+            FreecamFix.refresh(mc, fx, fy, fz, false);
         } else {
+            if (freeWas) FreecamFix.refresh(mc, p.getX(), p.getEyeY(), p.getZ(), true);
             freeWas = false;
         }
 

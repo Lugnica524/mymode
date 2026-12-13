@@ -53,6 +53,7 @@ public class Overlay2D {
             return;
         }
         tick++;
+        LabelBob.update(mc, Hacks.on("ChestESP") && Hacks.on("ChestLabels"));
         boolean ent = Hacks.on("Tracers") || Hacks.on("Nametags");
         if (ent && tick % 5 == 0) {
             List<LivingEntity> list = new ArrayList<>(mc.level.getEntitiesOfClass(
@@ -161,7 +162,7 @@ public class Overlay2D {
                 float[] s = project(cp, bp.getX() + 0.5, bp.getY() + 1.1, bp.getZ() + 0.5, w, h);
                 idx++;
                 if (s == null) continue;
-                if (idx <= 5) {
+                if (idx <= 5 && Hacks.on("ChestLabels")) {
                     int dist = (int) Math.sqrt(bp.distSqr(mc.player.blockPosition()));
                     String label = b[2] + " " + dist + "m";
                     g.text(mc.font, label, (int) s[0] - mc.font.width(label) / 2, (int) s[1] - 10, col);

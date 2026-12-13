@@ -23,7 +23,7 @@ public class NeoMenu extends Screen {
         {"Flight", "Speed", "Step", "Jesus", "Spider", "NoFall", "AutoSprint", "AutoWalk", "Strafe", "AutoJump", "Parkour", "SafeWalk", "LongJump", "FastFall", "Blink"},
         {"AutoEat", "AutoRespawn", "AutoTool", "FastPlace", "AutoReplenish", "Scaffold"},
         {"Nuker", "Lawnmower", "FastBreak", "Reach", "NoWeather"},
-        {"Fullbright", "ESP", "HUD", "Freecam", "Tracers", "Nametags", "Zoom", "ChestESP", "PlayerAlert"},
+        {"Fullbright", "ESP", "HUD", "Freecam", "Tracers", "Nametags", "ChestESP", "ChestLabels", "PlayerAlert"},
         {}
     };
 
@@ -84,7 +84,8 @@ public class NeoMenu extends Screen {
             {"Nametags", "Canlıların üstünde isim ve can gösterir."},
             {"Zoom", "Ekranı yakınlaştırır."},
             {"ChestESP", "Sandık, ender, shulker ve fıçıları kutuya alır."},
-            {"PlayerAlert", "Yakına oyuncu girince ekranda uyarır."}
+            {"PlayerAlert", "Yakına oyuncu girince ekranda uyarır."},
+            {"ChestLabels", "Sandık, shulker vb. üstündeki yazıları açar."}
         };
         for (String[] r : d) DESC.put(r[0], r[1]);
     }
