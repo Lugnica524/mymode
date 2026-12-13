@@ -75,6 +75,7 @@ public class ExampleModClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         HudOverlay.register();
+        ChestBoxes.register();
         ModKeys.register();
         menuKey = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping("key.modid.menu", InputConstants.KEY_K, KeyMapping.Category.MISC));

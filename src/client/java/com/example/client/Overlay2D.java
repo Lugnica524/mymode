@@ -92,6 +92,10 @@ public class Overlay2D {
         }
     }
 
+    public static List<Object[]> chestBoxes() {
+        return boxes;
+    }
+
     private static float[] project(Vec3 cp, double x, double y, double z, int w, int h) {
         V.set((float) (x - cp.x), (float) (y - cp.y), (float) (z - cp.z), 1.0f);
         M.transform(V);
@@ -154,20 +158,9 @@ public class Overlay2D {
             for (Object[] b : boxes) {
                 BlockPos bp = (BlockPos) b[0];
                 int col = (Integer) b[1];
-                float minX = 1e9f, minY = 1e9f, maxX = -1e9f, maxY = -1e9f;
-                boolean ok = true;
-                for (int k = 0; k < 8; k++) {
-                    float[] q = project(cp, bp.getX() + (k & 1), bp.getY() + ((k >> 1) & 1), bp.getZ() + ((k >> 2) & 1), w, h);
-                    if (q == null) { ok = false; break; }
-                    minX = Math.min(minX, q[0]); maxX = Math.max(maxX, q[0]);
-                    minY = Math.min(minY, q[1]); maxY = Math.max(maxY, q[1]);
-                }
+                float[] s = project(cp, bp.getX() + 0.5, bp.getY() + 1.1, bp.getZ() + 0.5, w, h);
                 idx++;
-                if (!ok) continue;
-                int bx0 = (int) minX, by0 = (int) minY;
-                int bx1 = Math.max((int) maxX, bx0 + 4), by1 = Math.max((int) maxY, by0 + 4);
-                drawBox(g, bx0, by0, bx1, by1, col);
-                float[] s = {(bx0 + bx1) / 2.0f, by0};
+                if (s == null) continue;
                 if (idx <= 5) {
                     int dist = (int) Math.sqrt(bp.distSqr(mc.player.blockPosition()));
                     String label = b[2] + " " + dist + "m";
