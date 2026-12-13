@@ -23,7 +23,7 @@ public class NeoMenu extends Screen {
         {"Flight", "Speed", "Step", "Jesus", "Spider", "NoFall", "AutoSprint", "AutoWalk", "Strafe", "AutoJump", "Parkour", "SafeWalk", "LongJump", "FastFall", "Blink"},
         {"AutoEat", "AutoRespawn", "AutoTool", "FastPlace", "AutoReplenish", "Scaffold"},
         {"Nuker", "Lawnmower", "FastBreak", "Reach", "NoWeather"},
-        {"Fullbright", "ESP", "HUD", "Freecam", "Tracers", "Nametags", "Zoom", "ChestESP"},
+        {"Fullbright", "ESP", "HUD", "Freecam", "Tracers", "Nametags", "Zoom", "ChestESP", "PlayerAlert"},
         {}
     };
 
@@ -36,7 +36,7 @@ public class NeoMenu extends Screen {
             {"KillAura", "KillAuraRange", "KillAuraDelay"}, {"Reach", "Reach"},
             {"Nuker", "NukerRange", "NukerDelay"}, {"Zoom", "ZoomFactor"}, {"AimBot", "AimSpeed"},
             {"AutoEat", "AutoEatLevel"}, {"LongJump", "LongJumpBoost"}, {"FastFall", "FastFallSpeed"},
-            {"Tracers", "TracerRange", "MaxTargets", "TracerDots"}, {"ChestESP", "ChestRange", "ChestMax"}
+            {"Tracers", "TracerRange", "MaxTargets", "TracerDots"}, {"ChestESP", "ChestRange", "ChestMax"}, {"PlayerAlert", "AlertRange"}
         };
         for (String[] r : st) SET.put(r[0], Arrays.copyOfRange(r, 1, r.length));
         String[][] d = {
@@ -83,7 +83,8 @@ public class NeoMenu extends Screen {
             {"Tracers", "Canlılara çizgi çeker."},
             {"Nametags", "Canlıların üstünde isim ve can gösterir."},
             {"Zoom", "Ekranı yakınlaştırır."},
-            {"ChestESP", "Sandıklara çizgi çeker."}
+            {"ChestESP", "Sandık, ender, shulker ve fıçıları kutuya alır."},
+            {"PlayerAlert", "Yakına oyuncu girince ekranda uyarır."}
         };
         for (String[] r : d) DESC.put(r[0], r[1]);
     }

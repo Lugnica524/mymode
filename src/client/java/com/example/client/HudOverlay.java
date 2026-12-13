@@ -9,6 +9,7 @@ public class HudOverlay {
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("modid", "hud"), (g, dt) -> {
             Minecraft mc = Minecraft.getInstance();
             Overlay2D.draw(g, mc);
+            PlayerAlert.draw(g, mc);
             if (!ExampleModClient.MODULES.getOrDefault("HUD", false)) return;
             if (mc.player == null || mc.options.hideGui) return;
             int x = 4, y = 30;

@@ -6,6 +6,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.EnderChestBlockEntity;
@@ -78,6 +79,7 @@ public class Overlay2D {
                             if (be instanceof EnderChestBlockEntity) { c = 0xFFAA55FF; name = "Ender"; }
                             else if (be instanceof ShulkerBoxBlockEntity) { c = 0xFFFF55FF; name = "Shulker"; }
                             else if (be instanceof ChestBlockEntity) { c = 0xFFFFAA33; name = "Sandık"; }
+                            else if (be instanceof BarrelBlockEntity) { c = 0xFF55DD66; name = "Fıçı"; }
                             if (c != 0) out.add(new Object[]{be.getBlockPos(), c, name});
                         }
                     }
@@ -106,6 +108,15 @@ public class Overlay2D {
             int py = (int) (y0 + dy * f);
             g.fill(px, py, px + (int) Settings.get("TracerSize"), py + (int) Settings.get("TracerSize"), col);
         }
+    }
+
+    private static void drawBox(GuiGraphicsExtractor g, int x0, int y0, int x1, int y1, int col) {
+        int t = Math.max(1, (int) Settings.get("TracerSize"));
+        g.fill(x0, y0, x1, y1, (col & 0x00FFFFFF) | 0x33000000);
+        g.fill(x0, y0, x1, y0 + t, col);
+        g.fill(x0, y1 - t, x1, y1, col);
+        g.fill(x0, y0, x0 + t, y1, col);
+        g.fill(x1 - t, y0, x1, y1, col);
     }
 
     public static void draw(GuiGraphicsExtractor g, Minecraft mc) {
@@ -143,10 +154,20 @@ public class Overlay2D {
             for (Object[] b : boxes) {
                 BlockPos bp = (BlockPos) b[0];
                 int col = (Integer) b[1];
-                float[] s = project(cp, bp.getX() + 0.5, bp.getY() + 0.5, bp.getZ() + 0.5, w, h);
+                float minX = 1e9f, minY = 1e9f, maxX = -1e9f, maxY = -1e9f;
+                boolean ok = true;
+                for (int k = 0; k < 8; k++) {
+                    float[] q = project(cp, bp.getX() + (k & 1), bp.getY() + ((k >> 1) & 1), bp.getZ() + ((k >> 2) & 1), w, h);
+                    if (q == null) { ok = false; break; }
+                    minX = Math.min(minX, q[0]); maxX = Math.max(maxX, q[0]);
+                    minY = Math.min(minY, q[1]); maxY = Math.max(maxY, q[1]);
+                }
                 idx++;
-                if (s == null) continue;
-                line(g, ox, oy, s[0], s[1], col, dots);
+                if (!ok) continue;
+                int bx0 = (int) minX, by0 = (int) minY;
+                int bx1 = Math.max((int) maxX, bx0 + 4), by1 = Math.max((int) maxY, by0 + 4);
+                drawBox(g, bx0, by0, bx1, by1, col);
+                float[] s = {(bx0 + bx1) / 2.0f, by0};
                 if (idx <= 5) {
                     int dist = (int) Math.sqrt(bp.distSqr(mc.player.blockPosition()));
                     String label = b[2] + " " + dist + "m";
