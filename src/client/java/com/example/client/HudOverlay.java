@@ -13,7 +13,7 @@ public class HudOverlay {
             if (!ExampleModClient.MODULES.getOrDefault("HUD", false)) return;
             if (mc.player == null || mc.options.hideGui) return;
             int x = 4, y = 30;
-            g.text(mc.font, "MOD MENU", x, y, 0xFFB57CFF);
+            g.text(mc.font, "NEON CLIENT", x, y, 0xFFB57CFF);
             y += 11;
             for (var e : ExampleModClient.MODULES.entrySet()) {
                 if (e.getValue() && !e.getKey().equals("HUD")) {

@@ -101,7 +101,7 @@ public class NeoMenu extends Screen {
     private int dragX, dragW;
 
     public NeoMenu() {
-        super(Component.literal("Neon Menu"));
+        super(Component.literal("Neon Client"));
     }
 
     private static boolean in(int mx, int my, int x, int y, int w, int h) {
@@ -143,32 +143,74 @@ public class NeoMenu extends Screen {
         }
     }
 
-    private static void frame(GuiGraphicsExtractor g, int x, int y, int w, int h, int c) {
-        g.fill(x, y, x + w, y + 1, c);
-        g.fill(x, y + h - 1, x + w, y + h, c);
-        g.fill(x, y, x + 1, y + h, c);
-        g.fill(x + w - 1, y, x + w, y + h, c);
+    private static final int G_PURPLE = 0xB88C4BF2, G_BLUE = 0xB83E86F7;
+    private static final int T_WHITE = 0xFFFFFFFF, T_SOFT = 0xFFE4DAFF, T_DIM = 0xB8FFFFFF, T_ON = 0xFFC9F4FF;
+
+    private static int lerp(int c0, int c1, float t) {
+        int a = (int) (((c0 >>> 24) & 255) + (((c1 >>> 24) & 255) - ((c0 >>> 24) & 255)) * t);
+        int r = (int) (((c0 >>> 16) & 255) + (((c1 >>> 16) & 255) - ((c0 >>> 16) & 255)) * t);
+        int g = (int) (((c0 >>> 8) & 255) + (((c1 >>> 8) & 255) - ((c0 >>> 8) & 255)) * t);
+        int b = (int) ((c0 & 255) + ((c1 & 255) - (c0 & 255)) * t);
+        return (a << 24) | (r << 16) | (g << 8) | b;
     }
 
-    private static void pill(GuiGraphicsExtractor g, int x, int y, int w, int h, int c) {
-        g.fill(x + 1, y, x + w - 1, y + h, c);
-        g.fill(x, y + 1, x + w, y + h - 1, c);
+    private static int inset(int i, int w, int r) {
+        int d = Math.min(i, w - 1 - i);
+        if (d >= r) return 0;
+        double dx = r - d - 0.5;
+        return (int) Math.ceil(r - Math.sqrt(Math.max(0.0, (double) r * r - dx * dx)));
+    }
+
+    private static void roundFill(GuiGraphicsExtractor g, int x, int y, int w, int h, int r, int col) {
+        r = Math.max(1, Math.min(r, Math.min(w, h) / 2));
+        g.fill(x + r, y, x + w - r, y + h, col);
+        for (int i = 0; i < r; i++) {
+            int ins = inset(i, w, r);
+            g.fill(x + i, y + ins, x + i + 1, y + h - ins, col);
+            g.fill(x + w - 1 - i, y + ins, x + w - i, y + h - ins, col);
+        }
+    }
+
+    private static void ring(GuiGraphicsExtractor g, int x, int y, int w, int h, int r, int col) {
+        r = Math.max(1, Math.min(r, Math.min(w, h) / 2));
+        g.fill(x + r, y, x + w - r, y + 1, col);
+        g.fill(x + r, y + h - 1, x + w - r, y + h, col);
+        g.fill(x, y + r, x + 1, y + h - r, col);
+        g.fill(x + w - 1, y + r, x + w, y + h - r, col);
+        int prev = r;
+        for (int i = 0; i < r; i++) {
+            int ins = inset(i, w, r);
+            int end = Math.max(ins + 1, prev);
+            g.fill(x + i, y + ins, x + i + 1, y + end, col);
+            g.fill(x + i, y + h - end, x + i + 1, y + h - ins, col);
+            g.fill(x + w - 1 - i, y + ins, x + w - i, y + end, col);
+            g.fill(x + w - 1 - i, y + h - end, x + w - i, y + h - ins, col);
+            prev = ins;
+        }
+    }
+
+    private static void glass(GuiGraphicsExtractor g, int x, int y, int w, int h, int r) {
+        for (int i = 0; i < w; i += 2) {
+            int sw = Math.min(2, w - i);
+            int ins = Math.min(inset(i, w, r), inset(i + sw - 1, w, r));
+            float u = (i + sw / 2.0f) / w;
+            g.fillGradient(x + i, y + ins, x + i + sw, y + h - ins, lerp(G_PURPLE, G_BLUE, u), lerp(G_PURPLE, G_BLUE, 1.0f - u));
+        }
     }
 
     private static void toggle(GuiGraphicsExtractor g, int x, int y, boolean on) {
-        pill(g, x, y, 26, 12, on ? VIOLET : 0xFF2A3050);
-        pill(g, on ? x + 15 : x + 2, y + 2, 9, 8, on ? WHITE : DIM);
+        roundFill(g, x, y, 26, 12, 6, on ? 0xFF7CF0FF : 0x55000020);
+        roundFill(g, on ? x + 16 : x + 2, y + 2, 8, 8, 4, T_WHITE);
     }
 
     private static void slider(GuiGraphicsExtractor g, int x, int y, int w, Settings.S s) {
         double t = (Settings.get(s.key()) - s.min()) / (s.max() - s.min());
         t = Math.max(0, Math.min(1, t));
         int fw = (int) (t * w);
-        g.fill(x, y, x + w, y + 4, 0xFF1E2542);
-        g.fill(x, y, x + fw, y + 4, VIOLET);
-        g.fill(x, y, x + fw, y + 2, CYAN);
-        int kx = Math.max(x, Math.min(x + w - 4, x + fw - 2));
-        g.fill(kx, y - 3, kx + 4, y + 7, WHITE);
+        g.fill(x, y, x + w, y + 4, 0x55000020);
+        g.fillGradient(x, y, x + fw, y + 4, 0xFFFFFFFF, 0xFFBFD8FF);
+        int kx = Math.max(x, Math.min(x + w - 5, x + fw - 2));
+        roundFill(g, kx, y - 3, 5, 10, 2, T_WHITE);
     }
 
     private static void setFromMouse(Settings.S s, int x, int w, int mx) {
@@ -184,97 +226,84 @@ public class NeoMenu extends Screen {
     public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float dt) {
         super.extractRenderState(g, mx, my, dt);
         layout();
+        g.fill(0, 0, this.width, this.height, 0x38080818);
 
-        g.fill(px - 2, py - 2, px + pw + 2, py + ph + 2, 0x142DE2E6);
-        g.fill(px - 1, py - 1, px + pw + 1, py + ph + 1, 0x302DE2E6);
-        g.fill(px, py, px + pw, py + ph, 0xEE0B0F1C);
-        g.fillGradient(px, py, px + pw, py + 27, 0xFF1B1446, 0xEE0B0F1C);
-        g.fillGradient(px, py, px + 1, py + ph, CYAN, PURPLE);
-        g.fillGradient(px + pw - 1, py, px + pw, py + ph, CYAN, PURPLE);
-        g.fill(px, py, px + pw, py + 1, CYAN);
-        g.fill(px, py + ph - 1, px + pw, py + ph, PURPLE);
-        g.fill(px - 2, py - 2, px + 14, py, CYAN);
-        g.fill(px - 2, py - 2, px, py + 14, CYAN);
-        g.fill(px + pw - 14, py - 2, px + pw + 2, py, PURPLE);
-        g.fill(px + pw, py - 2, px + pw + 2, py + 14, PURPLE);
-        g.fill(px - 2, py + ph, px + 14, py + ph + 2, CYAN);
-        g.fill(px - 2, py + ph - 14, px, py + ph + 2, CYAN);
-        g.fill(px + pw - 14, py + ph, px + pw + 2, py + ph + 2, PURPLE);
-        g.fill(px + pw, py + ph - 14, px + pw + 2, py + ph + 2, PURPLE);
+        int R = 10;
+        ring(g, px - 4, py - 4, pw + 8, ph + 8, R + 4, 0x10808CFF);
+        ring(g, px - 3, py - 3, pw + 6, ph + 6, R + 3, 0x20958CFF);
+        ring(g, px - 2, py - 2, pw + 4, ph + 4, R + 2, 0x38A58CFF);
+        ring(g, px - 1, py - 1, pw + 2, ph + 2, R + 1, 0x70B8A8FF);
+        glass(g, px, py, pw, ph, R);
+        ring(g, px, py, pw, ph, R, 0x90D2C8FF);
+        g.fillGradient(px + R, py + 1, px + pw - R, py + 26, 0x22FFFFFF, 0x00FFFFFF);
 
-        g.text(this.font, "NEON", px + PAD, py + 6, CYAN);
-        g.text(this.font, "MENU", px + PAD + this.font.width("NEON "), py + 6, PURPLE);
-        g.text(this.font, "mymode  v1.0", px + PAD, py + 16, DIM);
+        g.text(this.font, "NEON", px + PAD, py + 6, T_WHITE);
+        g.text(this.font, "CLIENT", px + PAD + this.font.width("NEON "), py + 6, T_SOFT);
+        g.text(this.font, "v1.0", px + PAD, py + 16, T_DIM);
 
         int cx = px + pw - PAD - 14;
-        pill(g, cx, py + 6, 14, 14, in(mx, my, cx, py + 6, 14, 14) ? 0xFFE0465A : 0xFF2A3050);
-        g.centeredText(this.font, "X", cx + 7, py + 9, WHITE);
+        roundFill(g, cx, py + 6, 14, 14, 4, in(mx, my, cx, py + 6, 14, 14) ? 0xCCE0465A : 0x40FFFFFF);
+        g.centeredText(this.font, "X", cx + 7, py + 9, T_WHITE);
         int sx = cx - 4 - 78;
-        pill(g, sx, py + 6, 78, 14, in(mx, my, sx, py + 6, 78, 14) ? PURPLE : VIOLET);
-        g.centeredText(this.font, "OP Shulker", sx + 39, py + 9, WHITE);
+        roundFill(g, sx, py + 6, 78, 14, 4, in(mx, my, sx, py + 6, 78, 14) ? 0x70FFFFFF : 0x40FFFFFF);
+        g.centeredText(this.font, "OP Shulker", sx + 39, py + 9, T_WHITE);
 
         int tw = tabW();
         for (int i = 0; i < TABS.length; i++) {
             int x = px + PAD + i * tw;
             boolean h = in(mx, my, x, py + 28, tw, 16);
-            g.centeredText(this.font, TABS[i], x + tw / 2, py + 31, i == tab ? CYAN : (h ? WHITE : GRAY));
-            if (i == tab) {
-                g.fill(x + 3, py + 42, x + tw - 3, py + 43, CYAN);
-                g.fill(x + 3, py + 43, x + tw - 3, py + 44, PURPLE);
-            }
+            if (i == tab) roundFill(g, x + 1, py + 28, tw - 2, 16, 5, 0x48FFFFFF);
+            g.centeredText(this.font, TABS[i], x + tw / 2, py + 32, i == tab || h ? T_WHITE : T_DIM);
         }
         if (pages > 1) {
             int nx = px + pw - PAD - 52;
-            pill(g, nx, py + 29, 14, 14, 0xFF1E2542);
-            g.centeredText(this.font, "<", nx + 7, py + 32, WHITE);
-            g.centeredText(this.font, (page + 1) + "/" + pages, nx + 26, py + 32, GRAY);
-            pill(g, nx + 38, py + 29, 14, 14, 0xFF1E2542);
-            g.centeredText(this.font, ">", nx + 45, py + 32, WHITE);
+            roundFill(g, nx, py + 29, 14, 14, 4, 0x38FFFFFF);
+            g.centeredText(this.font, "<", nx + 7, py + 32, T_WHITE);
+            g.centeredText(this.font, (page + 1) + "/" + pages, nx + 26, py + 32, T_DIM);
+            roundFill(g, nx + 38, py + 29, 14, 14, 4, 0x38FFFFFF);
+            g.centeredText(this.font, ">", nx + 45, py + 32, T_WHITE);
         }
 
         String hoverName = null;
         for (Card c : cards) {
             boolean hov = in(mx, my, c.x, c.y, c.w, c.h);
             if (c.s != null) {
-                g.fill(c.x, c.y, c.x + c.w, c.y + c.h, hov ? 0xDD1A2142 : 0xDD121830);
-                frame(g, c.x, c.y, c.w, c.h, hov ? PURPLE : 0xFF2A3355);
-                g.text(this.font, c.s.label() + ": " + Settings.fmt(c.s), c.x + 6, c.y + 3, WHITE);
+                roundFill(g, c.x, c.y, c.w, c.h, 5, hov ? 0x44FFFFFF : 0x2CFFFFFF);
+                g.text(this.font, c.s.label() + ": " + Settings.fmt(c.s), c.x + 6, c.y + 3, T_WHITE);
                 slider(g, c.x + 6, c.y + 16, c.w - 12, c.s);
                 continue;
             }
             boolean on = ExampleModClient.MODULES.getOrDefault(c.name, false);
             if (hov) hoverName = c.name;
-            g.fill(c.x, c.y, c.x + c.w, c.y + c.h, on ? 0xDD0F2D3D : (hov ? 0xDD1A2142 : 0xDD121830));
-            int bc = on ? 0xFF1FB5BA : (c.name.equals(sel) ? PURPLE : (hov ? 0xFF4A5588 : 0xFF2A3355));
-            frame(g, c.x, c.y, c.w, c.h, bc);
-            if (on) g.fillGradient(c.x + 1, c.y + 1, c.x + 3, c.y + c.h - 1, CYAN, PURPLE);
-            g.text(this.font, c.name, c.x + 8, c.y + 4, WHITE);
-            g.text(this.font, on ? "AÇIK" : "KAPALI", c.x + 8, c.y + 14, on ? CYAN : DIM);
+            roundFill(g, c.x, c.y, c.w, c.h, 5, on ? (hov ? 0x58FFFFFF : 0x4CFFFFFF) : (hov ? 0x3CFFFFFF : 0x26FFFFFF));
+            if (on) ring(g, c.x, c.y, c.w, c.h, 5, 0xB0DDF6FF);
+            else if (c.name.equals(sel)) ring(g, c.x, c.y, c.w, c.h, 5, 0x80FFFFFF);
+            g.text(this.font, c.name, c.x + 8, c.y + 4, T_WHITE);
+            g.text(this.font, on ? "AÇIK" : "KAPALI", c.x + 8, c.y + 14, on ? T_ON : T_DIM);
             toggle(g, c.x + c.w - 32, c.y + 6, on);
         }
 
         int by = barY();
-        g.fill(px + 1, by - 1, px + pw - 1, by, 0x552DE2E6);
-        g.fill(px + 1, by, px + pw - 1, py + ph - 1, 0x66000010);
+        roundFill(g, px + 6, by, pw - 12, py + ph - 6 - by, 5, 0x40000028);
         String dn = hoverName != null ? hoverName : (tab != 5 ? sel : null);
         if (dn != null) {
-            g.text(this.font, dn, px + PAD, by + 4, CYAN);
+            g.text(this.font, dn, px + PAD, by + 4, T_ON);
             String d = DESC.get(dn);
-            if (d != null) g.text(this.font, d, px + PAD + this.font.width(dn) + 8, by + 4, WHITE);
+            if (d != null) g.text(this.font, d, px + PAD + this.font.width(dn) + 8, by + 4, T_WHITE);
         } else {
-            g.text(this.font, tab == 5 ? "Çubuğa dokunarak ayarı değiştir." : "Bir hileye dokun: açıklama ve ayarı burada çıkar.", px + PAD, by + 4, DIM);
+            g.text(this.font, tab == 5 ? "Çubuğa dokunarak ayarı değiştir." : "Bir hileye dokun: açıklama ve ayarı burada çıkar.", px + PAD, by + 4, T_DIM);
         }
         if (dn != null) {
             String[] keys = SET.get(dn);
             if (keys == null) {
-                g.text(this.font, dn + ": ayarı yok.", px + PAD, by + 20, DIM);
+                g.text(this.font, dn + ": ayarı yok.", px + PAD, by + 20, T_DIM);
             } else {
                 int n = keys.length;
                 for (int k = 0; k < n; k++) {
                     Settings.S s = find(keys[k]);
                     if (s == null) continue;
                     int x = barSx(k, n);
-                    g.text(this.font, s.label() + ": " + Settings.fmt(s), x, by + 17, WHITE);
+                    g.text(this.font, s.label() + ": " + Settings.fmt(s), x, by + 17, T_WHITE);
                     slider(g, x, by + 30, barSw(n), s);
                 }
             }
